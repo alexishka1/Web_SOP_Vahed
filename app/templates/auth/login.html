@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+{% from "components/buttons.html" import btn_primary %}
+{% from "components/feedback.html" import alert_message %}
+
+{% block title %}Masuk &mdash; {{ app_name }}{% endblock %}
+{% block page_title %}Autentikasi Pengguna{% endblock %}
+{% block page_subtitle %}Akses internal {{ organization_name }} &mdash; {{ division_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-2 sm:mt-6">
+  <div class="rm-card overflow-hidden">
+    <div class="px-6 py-5 bg-[#10283D] text-white border-b border-[#173B54]">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-[10px] bg-[#00776A] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7.5C4 5.567 5.567 4 7.5 4H13.5C15.433 4 17 5.567 17 7.5V10.5H7.5C5.567 10.5 4 8.933 4 7.5Z" fill="currentColor" fill-opacity="0.92"/>
+            <path d="M7 13.5H16.5C18.433 13.5 20 15.067 20 17C20 18.657 18.657 20 17 20H10.5C8.567 20 7 18.433 7 16.5V13.5Z" fill="currentColor" fill-opacity="0.65"/>
+            <circle cx="17.5" cy="7.5" r="2.25" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold tracking-wide">{{ app_name }}</h2>
+          <p class="text-xs text-slate-300">{{ app_subtitle }}</p>
+        </div>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      action="{{ url_for('auth.login') }}"
+      class="p-6 space-y-4"
+      novalidate
+      x-data="{
+        submitting: false,
+        clientErrors: {},
+        handleSubmit(event) {
+          const form = event.target;
+          const username = (form.username.value || '').trim();
+          const password = form.password.value || '';
+          const errors = {};
+          if (!username) {
+            errors.username = 'Nama pengguna atau email wajib diisi.';
+          } else if (username.length < 3) {
+            errors.username = 'Nama pengguna atau email minimal 3 karakter.';
+          }
+          if (!password) {
+            errors.password = 'Kata sandi wajib diisi.';
+          }
+          this.clientErrors = errors;
+          if (Object.keys(errors).length > 0) {
+            event.preventDefault();
+            return;
+          }
+          this.submitting = true;
+        }
+      }"
+      @submit="handleSubmit($event)"
+    >
+      {{ form.hidden_tag() }}
+
+      <div>
+        <label for="{{ form.username.id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+          {{ form.username.label.text }} <span class="text-[#DC2626]">*</span>
+        </label>
+        {{ form.username(
+          class="w-full px-3.5 py-2.5 rounded-[8px] border border-[#E2E8F0] text-sm text-[#172B3A] bg-white focus:outline-none focus:ring-2 focus:ring-[#00776A]/20 focus:border-[#00776A] rm-transition",
+          placeholder="contoh: staff.corsec1",
+          required=True,
+          minlength=3
+        ) }}
+        <p x-show="clientErrors.username" x-cloak x-text="clientErrors.username" class="mt-1 text-xs text-[#DC2626]"></p>
+        {% for error in form.username.errors %}
+          <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.password.id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+          {{ form.password.label.text }} <span class="text-[#DC2626]">*</span>
+        </label>
+        {{ form.password(
+          class="w-full px-3.5 py-2.5 rounded-[8px] border border-[#E2E8F0] text-sm text-[#172B3A] bg-white focus:outline-none focus:ring-2 focus:ring-[#00776A]/20 focus:border-[#00776A] rm-transition",
+          placeholder="Masukkan kata sandi",
+          required=True
+        ) }}
+        <p x-show="clientErrors.password" x-cloak x-text="clientErrors.password" class="mt-1 text-xs text-[#DC2626]"></p>
+        {% for error in form.password.errors %}
+          <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center justify-between text-xs">
+        <label class="inline-flex items-center gap-2 text-[#64748B] cursor-pointer">
+          {{ form.remember_me(class="rounded border-[#CBD5E1] text-[#00776A] focus:ring-[#00776A]") }}
+          <span>{{ form.remember_me.label.text }}</span>
+        </label>
+        <span class="text-[#64748B]">CSRF Aktif</span>
+      </div>
+
+      {{ btn_primary(form.submit.label.text, type="submit", icon="log-in", loading_expr="submitting", extra_class="w-full py-2.5") }}
+
+      {{ alert_message(
+        variant="warning",
+        message="Akun demo seeder tersedia pada database lokal; penguncian rute otomatis diaktifkan pada tahap autentikasi penuh berikutnya.",
+        dismissible=False
+      ) }}
+    </form>
+  </div>
+</div>
+{% endblock %}

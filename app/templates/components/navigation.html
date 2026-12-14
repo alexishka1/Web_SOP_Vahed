@@ -1,0 +1,82 @@
+{# ============================================================================
+   RUANG MITRA — Navigation Components (Breadcrumb, Tabs, Filter Panel)
+   ============================================================================ #}
+
+{% macro breadcrumb(items) -%}
+  <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-1.5 text-xs text-[#64748B]">
+    {% for item in items %}
+      {% if not loop.first %}
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      {% endif %}
+      {% if item.href and not loop.last %}
+        <a href="{{ item.href }}" class="hover:text-[#00776A] font-medium rm-transition">{{ item.label }}</a>
+      {% else %}
+        <span class="font-semibold text-[#172B3A]">{{ item.label }}</span>
+      {% endif %}
+    {% endfor %}
+  </nav>
+{%- endmacro %}
+
+
+{% macro tabs(tab_items, default_tab=None) -%}
+  {% set initial = default_tab or tab_items[0].id %}
+  <div x-data="{ activeTab: '{{ initial }}' }" class="space-y-4">
+    <div role="tablist" class="flex flex-wrap gap-1 border-b border-[#E2E8F0]">
+      {% for t in tab_items %}
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === '{{ t.id }}'"
+          @click="activeTab = '{{ t.id }}'"
+          :class="activeTab === '{{ t.id }}' ? 'border-[#00776A] text-[#00776A]' : 'border-transparent text-[#64748B] hover:text-[#172B3A]'"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px rm-transition cursor-pointer"
+        >
+          {% if t.icon %}<i data-lucide="{{ t.icon }}" class="w-4 h-4"></i>{% endif %}
+          <span>{{ t.label }}</span>
+          {% if t.badge is defined and t.badge is not none %}
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-[#F4F7FA] text-[#172B3A] border border-[#E2E8F0]">
+              {{ t.badge }}
+            </span>
+          {% endif %}
+        </button>
+      {% endfor %}
+    </div>
+    <div>
+      {{ caller() }}
+    </div>
+  </div>
+{%- endmacro %}
+
+
+{% macro filter_panel(action='#', method='get', reset_url=None, title='Filter & Pencarian Data') -%}
+  <form action="{{ action }}" method="{{ method }}" class="rm-card p-5 space-y-4" x-data="{ expanded: true }">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#00776A]"></i>
+        <h3 class="text-sm font-semibold text-[#172B3A]">{{ title }}</h3>
+      </div>
+      <button
+        type="button"
+        @click="expanded = !expanded"
+        class="text-xs font-medium text-[#64748B] hover:text-[#172B3A] inline-flex items-center gap-1"
+      >
+        <span x-text="expanded ? 'Sembunyikan' : 'Tampilkan'"></span>
+      </button>
+    </div>
+    <div x-show="expanded" x-transition.opacity.duration.150ms class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {{ caller() }}
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+        {% if reset_url %}
+          <a href="{{ reset_url }}" class="px-3.5 py-2 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] text-xs font-medium text-[#172B3A] rm-transition">
+            Reset Filter
+          </a>
+        {% endif %}
+        <button type="submit" class="px-4 py-2 rounded-[8px] bg-[#10283D] hover:bg-[#173B54] text-white text-xs font-semibold rm-transition cursor-pointer">
+          Terapkan Filter
+        </button>
+      </div>
+    </div>
+  </form>
+{%- endmacro %}

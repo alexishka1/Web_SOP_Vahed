@@ -1,0 +1,75 @@
+{% extends "layouts/base.html" %}
+{% from "components/buttons.html" import btn_primary, btn_secondary %}
+{% from "components/feedback.html" import alert_message, empty_state %}
+
+{% set resolved_title = page_title_override or module.title %}
+{% set resolved_subtitle = page_subtitle_override or (module.group ~ " • Prefix " ~ module.url_prefix) %}
+
+{% block title %}{{ resolved_title }} &mdash; {{ app_name }}{% endblock %}
+{% block page_title %}{{ resolved_title }}{% endblock %}
+{% block page_subtitle %}{{ resolved_subtitle }}{% endblock %}
+
+{% block page_actions %}
+  {{ btn_secondary("Kembali ke Dashboard", href=url_for('dashboard.index'), icon="arrow-left") }}
+  {{ btn_primary("Lihat Komponen UI", href=url_for('core.design_system'), icon="palette") }}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl space-y-6">
+  {{ alert_message(
+    variant="info",
+    title="Modul Terdaftar &amp; Siap Dikembangkan"|safe,
+    message="Layout, sistem desain, dan skema database untuk modul " ~ resolved_title ~ " sudah siap. Implementasi alur bisnis penuh dikerjakan pada tahap modul berikutnya."
+  ) }}
+
+  <div class="rm-card p-6 space-y-6">
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 rounded-[12px] bg-teal-50 text-[#00776A] border border-teal-100 flex items-center justify-center shrink-0">
+        <i data-lucide="{{ module.icon }}" class="w-6 h-6"></i>
+      </div>
+      <div class="min-w-0">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-[#10283D] border border-[#E2E8F0]">
+          Blueprint &bull; {{ module.blueprint_name }}
+        </span>
+        <h2 class="rm-section-title mt-2">{{ resolved_title }}</h2>
+        <p class="text-sm text-[#64748B] mt-1">{{ module.summary }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E2E8F0] text-xs">
+      <div class="p-4 rounded-[12px] bg-[#F4F7FA] border border-[#E2E8F0]">
+        <span class="text-[#64748B] block">Blueprint &amp; URL Prefix</span>
+        <span class="mt-1 font-mono font-semibold text-[#172B3A] block">
+          {{ module.blueprint_name }} ({{ module.url_prefix }})
+        </span>
+      </div>
+      <div class="p-4 rounded-[12px] bg-[#F4F7FA] border border-[#E2E8F0]">
+        <span class="text-[#64748B] block">Target Role Pengguna</span>
+        <span class="mt-1 font-semibold text-[#172B3A] block">
+          {{ module.target_roles | join(', ') }}
+        </span>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-3">
+        Cakupan Kapabilitas Modul
+      </h3>
+      <ul class="space-y-2.5">
+        {% for feat in module.planned_features %}
+          <li class="flex items-start gap-2.5 text-sm text-[#172B3A]">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#00776A] mt-0.5 shrink-0"></i>
+            <span>{{ feat }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {{ empty_state(
+    title="Belum Ada Data Operasional Modul",
+    description="Tampilan operasional penuh untuk " ~ resolved_title ~ " akan diaktifkan setelah modul terkait terhubung dengan kontrol akses dan layanan bisnis.",
+    icon=module.icon
+  ) }}
+</div>
+{% endblock %}

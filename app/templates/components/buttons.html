@@ -1,0 +1,111 @@
+{# ============================================================================
+   RUANG MITRA — Reusable Button Components
+   ============================================================================ #}
+
+{% macro btn_primary(label, type='button', href=None, icon=None, loading_expr=None, size='md', extra_class='', attrs='') -%}
+  {% set size_cls = 'px-3 py-1.5 text-xs' if size == 'sm' else ('px-5 py-2.5 text-sm' if size == 'lg' else 'px-4 py-2 text-sm') %}
+  {% set base_cls = 'inline-flex items-center justify-center gap-2 font-semibold rounded-[8px] bg-[#00776A] hover:bg-[#006458] text-white shadow-xs rm-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00776A] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ' ~ size_cls ~ ' ' ~ extra_class %}
+  {% if href %}
+    <a href="{{ href }}" class="{{ base_cls }}" {{ attrs|safe }}>
+      {% if icon %}<i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0"></i>{% endif %}
+      <span>{{ label }}</span>
+    </a>
+  {% else %}
+    <button
+      type="{{ type }}"
+      class="{{ base_cls }}"
+      {% if loading_expr %}:disabled="{{ loading_expr }}"{% endif %}
+      {{ attrs|safe }}
+    >
+      {% if loading_expr %}
+        <svg x-show="{{ loading_expr }}" x-cloak class="w-4 h-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+        </svg>
+      {% endif %}
+      {% if icon %}
+        <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0" {% if loading_expr %}x-show="!({{ loading_expr }})"{% endif %}></i>
+      {% endif %}
+      <span>{{ label }}</span>
+    </button>
+  {% endif %}
+{%- endmacro %}
+
+
+{% macro btn_secondary(label, type='button', href=None, icon=None, loading_expr=None, size='md', extra_class='', attrs='') -%}
+  {% set size_cls = 'px-3 py-1.5 text-xs' if size == 'sm' else ('px-5 py-2.5 text-sm' if size == 'lg' else 'px-4 py-2 text-sm') %}
+  {% set base_cls = 'inline-flex items-center justify-center gap-2 font-medium rounded-[8px] bg-white hover:bg-[#F4F7FA] text-[#172B3A] border border-[#E2E8F0] shadow-xs rm-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00776A] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ' ~ size_cls ~ ' ' ~ extra_class %}
+  {% if href %}
+    <a href="{{ href }}" class="{{ base_cls }}" {{ attrs|safe }}>
+      {% if icon %}<i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0 text-[#64748B]"></i>{% endif %}
+      <span>{{ label }}</span>
+    </a>
+  {% else %}
+    <button
+      type="{{ type }}"
+      class="{{ base_cls }}"
+      {% if loading_expr %}:disabled="{{ loading_expr }}"{% endif %}
+      {{ attrs|safe }}
+    >
+      {% if loading_expr %}
+        <svg x-show="{{ loading_expr }}" x-cloak class="w-4 h-4 animate-spin shrink-0 text-[#64748B]" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+        </svg>
+      {% endif %}
+      {% if icon %}
+        <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0 text-[#64748B]" {% if loading_expr %}x-show="!({{ loading_expr }})"{% endif %}></i>
+      {% endif %}
+      <span>{{ label }}</span>
+    </button>
+  {% endif %}
+{%- endmacro %}
+
+
+{% macro btn_danger(label, type='button', href=None, icon=None, loading_expr=None, size='md', extra_class='', attrs='') -%}
+  {% set size_cls = 'px-3 py-1.5 text-xs' if size == 'sm' else ('px-5 py-2.5 text-sm' if size == 'lg' else 'px-4 py-2 text-sm') %}
+  {% set base_cls = 'inline-flex items-center justify-center gap-2 font-semibold rounded-[8px] bg-[#DC2626] hover:bg-red-700 text-white shadow-xs rm-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ' ~ size_cls ~ ' ' ~ extra_class %}
+  {% if href %}
+    <a href="{{ href }}" class="{{ base_cls }}" {{ attrs|safe }}>
+      {% if icon %}<i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0"></i>{% endif %}
+      <span>{{ label }}</span>
+    </a>
+  {% else %}
+    <button
+      type="{{ type }}"
+      class="{{ base_cls }}"
+      {% if loading_expr %}:disabled="{{ loading_expr }}"{% endif %}
+      {{ attrs|safe }}
+    >
+      {% if loading_expr %}
+        <svg x-show="{{ loading_expr }}" x-cloak class="w-4 h-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+        </svg>
+      {% endif %}
+      {% if icon %}
+        <i data-lucide="{{ icon }}" class="w-4 h-4 shrink-0" {% if loading_expr %}x-show="!({{ loading_expr }})"{% endif %}></i>
+      {% endif %}
+      <span>{{ label }}</span>
+    </button>
+  {% endif %}
+{%- endmacro %}
+
+
+{% macro btn_icon(icon, aria_label, type='button', href=None, variant='outline', title=None, extra_class='', attrs='') -%}
+  {% set variant_cls = (
+    'bg-white hover:bg-[#F4F7FA] text-[#64748B] hover:text-[#172B3A] border border-[#E2E8F0]'
+    if variant == 'outline'
+    else ('bg-[#00776A] hover:bg-[#006458] text-white' if variant == 'primary' else 'bg-transparent hover:bg-[#F4F7FA] text-[#64748B] hover:text-[#172B3A]')
+  ) %}
+  {% set base_cls = 'inline-flex items-center justify-center w-9 h-9 rounded-[8px] rm-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00776A] cursor-pointer ' ~ variant_cls ~ ' ' ~ extra_class %}
+  {% if href %}
+    <a href="{{ href }}" class="{{ base_cls }}" aria-label="{{ aria_label }}" title="{{ title or aria_label }}" {{ attrs|safe }}>
+      <i data-lucide="{{ icon }}" class="w-4 h-4"></i>
+    </a>
+  {% else %}
+    <button type="{{ type }}" class="{{ base_cls }}" aria-label="{{ aria_label }}" title="{{ title or aria_label }}" {{ attrs|safe }}>
+      <i data-lucide="{{ icon }}" class="w-4 h-4"></i>
+    </button>
+  {% endif %}
+{%- endmacro %}

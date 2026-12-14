@@ -1,0 +1,216 @@
+{# ============================================================================
+   RUANG MITRA — Data Display Components (Cards, Tables, Badges, Timeline, etc.)
+   ============================================================================ #}
+
+{% macro stat_card(title, value, subtitle='', icon='bar-chart-3', accent='teal', trend=None, trend_positive=True) -%}
+  {% set accent_map = {
+    'teal': 'bg-teal-50 text-[#00776A]',
+    'navy': 'bg-slate-100 text-[#10283D]',
+    'success': 'bg-green-50 text-[#16A34A]',
+    'warning': 'bg-amber-50 text-[#D97706]',
+    'danger': 'bg-red-50 text-[#DC2626]',
+    'info': 'bg-blue-50 text-[#2563EB]'
+  } %}
+  <div class="rm-card p-5 hover:border-[#CBD5E1] rm-transition">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B] truncate">{{ title }}</p>
+        <p class="mt-2 text-2xl font-bold text-[#172B3A] tabular-nums tracking-tight">{{ value }}</p>
+      </div>
+      <div class="w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 {{ accent_map.get(accent, accent_map['teal']) }}">
+        <i data-lucide="{{ icon }}" class="w-5 h-5"></i>
+      </div>
+    </div>
+    {% if subtitle or trend %}
+      <div class="mt-3 pt-3 border-t border-[#E2E8F0]/70 flex items-center justify-between gap-2 text-xs">
+        <span class="text-[#64748B] truncate">{{ subtitle }}</span>
+        {% if trend %}
+          <span class="font-semibold shrink-0 {{ 'text-[#16A34A]' if trend_positive else 'text-[#DC2626]' }}">
+            {{ trend }}
+          </span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro status_badge(status_code, label_override=None, size='md') -%}
+  {% set style = status_styles.get(status_code, {'label': status_code, 'badge_class': 'bg-slate-100 text-slate-700 border-slate-200', 'dot_class': 'bg-slate-500'}) %}
+  {% set pad_cls = 'px-2 py-0.5 text-[11px]' if size == 'sm' else 'px-2.5 py-1 text-xs' %}
+  <span class="inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap {{ pad_cls }} {{ style['badge_class'] }}">
+    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ style['dot_class'] }}"></span>
+    <span>{{ label_override or style['label'] }}</span>
+  </span>
+{%- endmacro %}
+
+
+{% macro data_table(headers, caption=None) -%}
+  <div class="rm-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-[#E2E8F0] rm-table-text text-left">
+        {% if caption %}
+          <caption class="sr-only">{{ caption }}</caption>
+        {% endif %}
+        <thead class="bg-[#F4F7FA]">
+          <tr>
+            {% for h in headers %}
+              {% set label = h.label if h is mapping else h %}
+              {% set align = h.align if (h is mapping and h.align is defined) else 'left' %}
+              <th
+                scope="col"
+                class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#64748B] whitespace-nowrap {{ 'text-right' if align == 'right' else ('text-center' if align == 'center' else 'text-left') }}"
+              >
+                {{ label }}
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E2E8F0] bg-white">
+          {{ caller() }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{%- endmacro %}
+
+
+{% macro pagination(current_page=1, total_pages=1, total_items=0, per_page=10, base_url='#') -%}
+  {% set start_item = ((current_page - 1) * per_page + 1) if total_items > 0 else 0 %}
+  {% set end_item = [current_page * per_page, total_items]|min %}
+  <nav aria-label="Navigasi Halaman" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 text-xs text-[#64748B]">
+    <div>
+      Menampilkan <span class="font-semibold text-[#172B3A]">{{ start_item }}&ndash;{{ end_item }}</span>
+      dari <span class="font-semibold text-[#172B3A]">{{ total_items }}</span> data
+    </div>
+    <div class="inline-flex items-center gap-1">
+      <a
+        href="{{ base_url }}?page={{ [current_page - 1, 1]|max }}"
+        class="px-2.5 py-1.5 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] text-[#172B3A] font-medium rm-transition {{ 'pointer-events-none opacity-50' if current_page <= 1 else '' }}"
+        aria-label="Halaman sebelumnya"
+      >
+        Sebelumnya
+      </a>
+      {% for page_num in range(1, total_pages + 1) %}
+        <a
+          href="{{ base_url }}?page={{ page_num }}"
+          aria-current="{{ 'page' if page_num == current_page else 'false' }}"
+          class="w-8 h-8 inline-flex items-center justify-center rounded-[8px] font-semibold rm-transition {{ 'bg-[#10283D] text-white' if page_num == current_page else 'bg-white border border-[#E2E8F0] text-[#172B3A] hover:bg-[#F4F7FA]' }}"
+        >
+          {{ page_num }}
+        </a>
+      {% endfor %}
+      <a
+        href="{{ base_url }}?page={{ [current_page + 1, total_pages]|min }}"
+        class="px-2.5 py-1.5 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] text-[#172B3A] font-medium rm-transition {{ 'pointer-events-none opacity-50' if current_page >= total_pages else '' }}"
+        aria-label="Halaman berikutnya"
+      >
+        Berikutnya
+      </a>
+    </div>
+  </nav>
+{%- endmacro %}
+
+
+{% macro timeline(items) -%}
+  <ol class="relative border-l border-[#E2E8F0] ml-3 space-y-5">
+    {% for item in items %}
+      <li class="ml-6">
+        <span class="absolute -left-[9px] mt-1 flex h-4 w-4 items-center justify-center rounded-full ring-4 ring-white {{ item.dot_class or 'bg-[#00776A]' }}"></span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 class="text-sm font-semibold text-[#172B3A]">{{ item.title }}</h4>
+            {% if item.status_code %}
+              {{ status_badge(item.status_code, size='sm') }}
+            {% endif %}
+          </div>
+          <time class="text-xs text-[#64748B] whitespace-nowrap">{{ item.timestamp }}</time>
+        </div>
+        {% if item.actor %}
+          <p class="text-xs text-[#64748B] mt-0.5">Oleh: <span class="font-medium text-[#172B3A]">{{ item.actor }}</span></p>
+        {% endif %}
+        {% if item.notes %}
+          <p class="mt-1.5 text-xs text-[#172B3A] bg-[#F4F7FA] rounded-[8px] px-3 py-2 border border-[#E2E8F0]">
+            {{ item.notes }}
+          </p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+
+{% macro progress_stepper(steps) -%}
+  {% set grid_cols_map = {
+    1: 'lg:grid-cols-1',
+    2: 'lg:grid-cols-2',
+    3: 'lg:grid-cols-3',
+    4: 'lg:grid-cols-4',
+    5: 'lg:grid-cols-5',
+    6: 'lg:grid-cols-6'
+  } %}
+  {% set lg_cols = grid_cols_map.get(steps|length, 'lg:grid-cols-6') %}
+  <ol class="grid grid-cols-1 sm:grid-cols-2 {{ lg_cols }} gap-3">
+    {% for step in steps %}
+      {% set state = step.state or 'upcoming' %}
+      <li class="flex items-start gap-3 p-3 rounded-[12px] border {{ 'border-[#00776A] bg-teal-50/40' if state == 'current' else ('border-[#E2E8F0] bg-white' if state == 'completed' else 'border-[#E2E8F0] bg-[#F4F7FA]/60 opacity-75') }}">
+        <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 {{ 'bg-[#16A34A] text-white' if state == 'completed' else ('bg-[#00776A] text-white' if state == 'current' else 'bg-slate-200 text-[#64748B]') }}">
+          {% if state == 'completed' %}
+            <i data-lucide="check" class="w-4 h-4"></i>
+          {% else %}
+            {{ loop.index }}
+          {% endif %}
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-[#172B3A] truncate">{{ step.label }}</p>
+          {% if step.description %}
+            <p class="text-[11px] text-[#64748B] mt-0.5 line-clamp-2">{{ step.description }}</p>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+
+{% macro document_preview(title, file_name='Dokumen_Proposal.pdf', file_type='PDF', file_size='1,4 MB', preview_url=None, download_url=None, status_label='Terverifikasi') -%}
+  <div class="rm-card overflow-hidden">
+    <div class="px-4 py-3 border-b border-[#E2E8F0] bg-[#F4F7FA] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-[8px] bg-white border border-[#E2E8F0] flex items-center justify-center text-[#00776A] shrink-0">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-[#172B3A] truncate">{{ title }}</p>
+          <p class="text-xs text-[#64748B] truncate">{{ file_name }} &bull; {{ file_type }} &bull; {{ file_size }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        {% if status_label %}
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-green-50 text-[#16A34A] border border-green-200">
+            {{ status_label }}
+          </span>
+        {% endif %}
+        {% if download_url %}
+          <a href="{{ download_url }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] text-xs font-semibold text-[#172B3A]">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Unduh
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="p-6 bg-[#F4F7FA]/50 min-h-[220px] flex flex-col items-center justify-center text-center">
+      {% if preview_url %}
+        <iframe src="{{ preview_url }}" title="Pratinjau {{ file_name }}" class="w-full h-72 rounded-[8px] border border-[#E2E8F0] bg-white"></iframe>
+      {% else %}
+        <div class="w-12 h-12 rounded-[12px] bg-white border border-[#E2E8F0] flex items-center justify-center text-[#64748B] mb-3">
+          <i data-lucide="file-search" class="w-6 h-6"></i>
+        </div>
+        <p class="text-sm font-semibold text-[#172B3A]">Area Pratinjau Dokumen ({{ file_type }})</p>
+        <p class="text-xs text-[#64748B] max-w-md mt-1">
+          Dokumen scan proposal, lampiran email, atau bukti pembayaran akan ditampilkan langsung pada kontainer ini.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+{%- endmacro %}

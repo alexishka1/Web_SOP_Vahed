@@ -1,0 +1,474 @@
+{# ============================================================================
+   RUANG MITRA — Reusable Form Input Components
+   ============================================================================ #}
+
+{% macro input_text(name, label, value='', placeholder='', required=False, error=None, helper=None, icon=None, type='text', id=None, attrs='') -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div>
+    <label for="{{ field_id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <div class="relative">
+      {% if icon %}
+        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
+          <i data-lucide="{{ icon }}" class="w-4 h-4"></i>
+        </span>
+      {% endif %}
+      <input
+        id="{{ field_id }}"
+        name="{{ name }}"
+        type="{{ type }}"
+        value="{{ value }}"
+        placeholder="{{ placeholder }}"
+        {% if required %}required{% endif %}
+        class="w-full {{ 'pl-10 pr-3.5' if icon else 'px-3.5' }} py-2 rounded-[8px] border text-sm text-[#172B3A] bg-white placeholder:text-[#64748B]/70 rm-transition focus:outline-none focus:ring-2 {{ 'border-[#DC2626] focus:border-[#DC2626] focus:ring-red-200' if error else 'border-[#E2E8F0] focus:border-[#00776A] focus:ring-[#00776A]/20' }}"
+        {{ attrs|safe }}
+      >
+    </div>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626] flex items-center gap-1">
+        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>{{ error }}</span>
+      </p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_textarea(name, label, value='', placeholder='', rows=4, required=False, error=None, helper=None, maxlength=None, id=None, attrs='') -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div x-data="{ count: {{ (value|string)|length }} }">
+    <div class="flex items-center justify-between mb-1.5">
+      <label for="{{ field_id }}" class="block text-xs font-semibold text-[#172B3A]">
+        {{ label }}
+        {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+      </label>
+      {% if maxlength %}
+        <span class="text-[11px] text-[#64748B]" x-text="count + ' / {{ maxlength }}'"></span>
+      {% endif %}
+    </div>
+    <textarea
+      id="{{ field_id }}"
+      name="{{ name }}"
+      rows="{{ rows }}"
+      placeholder="{{ placeholder }}"
+      {% if required %}required{% endif %}
+      {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+      @input="count = $el.value.length"
+      class="w-full px-3.5 py-2.5 rounded-[8px] border text-sm text-[#172B3A] bg-white placeholder:text-[#64748B]/70 rm-transition focus:outline-none focus:ring-2 {{ 'border-[#DC2626] focus:border-[#DC2626] focus:ring-red-200' if error else 'border-[#E2E8F0] focus:border-[#00776A] focus:ring-[#00776A]/20' }}"
+      {{ attrs|safe }}
+    >{{ value }}</textarea>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_select(name, label, options, selected='', placeholder='Pilih salah satu...', required=False, error=None, helper=None, id=None, attrs='') -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div>
+    <label for="{{ field_id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <div class="relative">
+      <select
+        id="{{ field_id }}"
+        name="{{ name }}"
+        {% if required %}required{% endif %}
+        class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-[8px] border text-sm text-[#172B3A] bg-white rm-transition focus:outline-none focus:ring-2 {{ 'border-[#DC2626] focus:border-[#DC2626] focus:ring-red-200' if error else 'border-[#E2E8F0] focus:border-[#00776A] focus:ring-[#00776A]/20' }}"
+        {{ attrs|safe }}
+      >
+        {% if placeholder %}
+          <option value="">{{ placeholder }}</option>
+        {% endif %}
+        {% for opt in options %}
+          {% set opt_val = opt.value if opt is mapping else opt[0] %}
+          {% set opt_lbl = opt.label if opt is mapping else opt[1] %}
+          <option value="{{ opt_val }}" {{ 'selected' if (selected|string) == (opt_val|string) else '' }}>{{ opt_lbl }}</option>
+        {% endfor %}
+      </select>
+      <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#64748B]">
+        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+      </span>
+    </div>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_searchable_select(name, label, options, selected='', placeholder='Cari dan pilih data...', required=False, error=None, helper=None, id=None) -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div
+    x-data="{
+      open: false,
+      query: '',
+      selectedValue: {{ (selected|string)|tojson }},
+      options: {{ options|tojson }},
+      get selectedLabel() {
+        const found = this.options.find(o => String(o.value) === String(this.selectedValue));
+        return found ? found.label : '';
+      },
+      get filteredOptions() {
+        const q = this.query.trim().toLowerCase();
+        if (!q) return this.options;
+        return this.options.filter(o => String(o.label).toLowerCase().includes(q));
+      },
+      choose(opt) {
+        this.selectedValue = opt.value;
+        this.open = false;
+        this.query = '';
+      }
+    }"
+    @keydown.escape.stop="open = false"
+    @click.outside="open = false"
+    class="relative"
+  >
+    <label for="{{ field_id }}_btn" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <input type="hidden" name="{{ name }}" :value="selectedValue">
+    <button
+      id="{{ field_id }}_btn"
+      type="button"
+      @click="open = !open; if (open) { $nextTick(() => $refs.searchBox.focus()); }"
+      aria-haspopup="listbox"
+      :aria-expanded="open"
+      class="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-[8px] border text-sm bg-white text-left rm-transition focus:outline-none focus:ring-2 {{ 'border-[#DC2626] focus:ring-red-200' if error else 'border-[#E2E8F0] focus:border-[#00776A] focus:ring-[#00776A]/20' }}"
+    >
+      <span class="truncate" :class="selectedLabel ? 'text-[#172B3A]' : 'text-[#64748B]/80'" x-text="selectedLabel || {{ placeholder|tojson }}"></span>
+      <i data-lucide="chevrons-up-down" class="w-4 h-4 text-[#64748B] shrink-0"></i>
+    </button>
+
+    <div
+      x-show="open"
+      x-cloak
+      x-transition.opacity.duration.150ms
+      class="absolute z-30 mt-1.5 w-full bg-white rounded-[12px] border border-[#E2E8F0] shadow-lg overflow-hidden"
+    >
+      <div class="p-2 border-b border-[#E2E8F0] bg-[#F4F7FA]">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-2.5"></i>
+          <input
+            x-ref="searchBox"
+            x-model="query"
+            type="text"
+            placeholder="Ketik kata kunci..."
+            class="w-full pl-8 pr-3 py-1.5 rounded-[8px] border border-[#E2E8F0] bg-white text-xs text-[#172B3A] focus:outline-none focus:border-[#00776A]"
+          >
+        </div>
+      </div>
+      <ul role="listbox" class="max-h-52 overflow-y-auto py-1 text-sm">
+        <template x-for="opt in filteredOptions" :key="opt.value">
+          <li>
+            <button
+              type="button"
+              role="option"
+              @click="choose(opt)"
+              :aria-selected="String(selectedValue) === String(opt.value)"
+              class="w-full px-3.5 py-2 text-left flex items-center justify-between hover:bg-[#F4F7FA] rm-transition"
+              :class="String(selectedValue) === String(opt.value) ? 'bg-teal-50/70 text-[#00776A] font-semibold' : 'text-[#172B3A]'"
+            >
+              <span class="truncate" x-text="opt.label"></span>
+              <span x-show="String(selectedValue) === String(opt.value)" class="text-xs font-semibold">Dipilih</span>
+            </button>
+          </li>
+        </template>
+        <li x-show="filteredOptions.length === 0" class="px-3.5 py-3 text-xs text-[#64748B] text-center">
+          Tidak ditemukan data yang cocok.
+        </li>
+      </ul>
+    </div>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_date(name, label, value='', min_date=None, max_date=None, required=False, error=None, helper=None, id=None, attrs='') -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div>
+    <label for="{{ field_id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <div class="relative">
+      <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+      </span>
+      <input
+        id="{{ field_id }}"
+        name="{{ name }}"
+        type="date"
+        value="{{ value }}"
+        {% if min_date %}min="{{ min_date }}"{% endif %}
+        {% if max_date %}max="{{ max_date }}"{% endif %}
+        {% if required %}required{% endif %}
+        class="w-full pl-10 pr-3.5 py-2 rounded-[8px] border text-sm text-[#172B3A] bg-white rm-transition focus:outline-none focus:ring-2 {{ 'border-[#DC2626] focus:ring-red-200' if error else 'border-[#E2E8F0] focus:border-[#00776A] focus:ring-[#00776A]/20' }}"
+        {{ attrs|safe }}
+      >
+    </div>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_currency(name, label, value='', placeholder='0', required=False, error=None, helper='Masukkan nominal dalam Rupiah (IDR).', id=None) -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div
+    x-data="{
+      raw: String({{ (value|string)|tojson }}).replace(/[^\d]/g, ''),
+      display: '',
+      init() {
+        this.display = window.RuangMitraUI ? window.RuangMitraUI.formatRupiahDigits(this.raw) : this.raw;
+      },
+      onInput(e) {
+        this.raw = e.target.value.replace(/[^\d]/g, '');
+        this.display = window.RuangMitraUI ? window.RuangMitraUI.formatRupiahDigits(this.raw) : this.raw;
+      }
+    }"
+  >
+    <label for="{{ field_id }}_display" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <input type="hidden" name="{{ name }}" :value="raw">
+    <div class="relative flex rounded-[8px]">
+      <span class="inline-flex items-center px-3 rounded-l-[8px] border border-r-0 border-[#E2E8F0] bg-[#F4F7FA] text-xs font-semibold text-[#172B3A]">
+        Rp
+      </span>
+      <input
+        id="{{ field_id }}_display"
+        type="text"
+        inputmode="numeric"
+        x-model="display"
+        @input="onInput($event)"
+        placeholder="{{ placeholder }}"
+        {% if required %}required{% endif %}
+        class="w-full px-3.5 py-2 rounded-r-[8px] border text-sm font-medium tabular-nums text-[#172B3A] bg-white rm-transition focus:outline-none focus:ring-2 {{ 'border-[#DC2626] focus:ring-red-200' if error else 'border-[#E2E8F0] focus:border-[#00776A] focus:ring-[#00776A]/20' }}"
+      >
+    </div>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_file(name, label, accept='.pdf,.doc,.docx,.jpg,.png', required=False, error=None, helper='Format didukung: PDF, Word, atau gambar scan (maks. 10 MB).', id=None) -%}
+  {% set field_id = id or ('field_' ~ name) %}
+  <div x-data="{ fileName: '' }">
+    <label for="{{ field_id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <label
+      for="{{ field_id }}"
+      class="flex items-center justify-between gap-3 px-3.5 py-2 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] cursor-pointer rm-transition"
+    >
+      <span class="flex items-center gap-2.5 min-w-0">
+        <i data-lucide="paperclip" class="w-4 h-4 text-[#00776A] shrink-0"></i>
+        <span class="text-sm truncate" :class="fileName ? 'text-[#172B3A] font-medium' : 'text-[#64748B]'" x-text="fileName || 'Pilih berkas dokumen...'"></span>
+      </span>
+      <span class="px-2.5 py-1 rounded-[8px] bg-[#F4F7FA] border border-[#E2E8F0] text-xs font-semibold text-[#172B3A] shrink-0">
+        Telusuri
+      </span>
+    </label>
+    <input
+      id="{{ field_id }}"
+      name="{{ name }}"
+      type="file"
+      accept="{{ accept }}"
+      {% if required %}required{% endif %}
+      @change="fileName = $event.target.files[0] ? $event.target.files[0].name : ''"
+      class="sr-only"
+    >
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% elif helper %}
+      <p class="mt-1 text-xs text-[#64748B]">{{ helper }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_dropzone(name, label, accept='.pdf,.doc,.docx,.jpg,.png', max_size_mb=10, multiple=False, required=False, error=None, helper=None, id=None) -%}
+  {% set field_id = id or ('dropzone_' ~ name) %}
+  <div
+    x-data="{
+      dragging: false,
+      files: [],
+      handleFiles(fileList) {
+        this.files = Array.from(fileList).map(f => ({
+          name: f.name,
+          size: (f.size / 1024).toFixed(1) + ' KB'
+        }));
+      },
+      clearFiles() {
+        this.files = [];
+        $refs.fileInput.value = '';
+      }
+    }"
+  >
+    <label for="{{ field_id }}" class="block text-xs font-semibold text-[#172B3A] mb-1.5">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </label>
+    <div
+      @dragover.prevent="dragging = true"
+      @dragleave.prevent="dragging = false"
+      @drop.prevent="dragging = false; $refs.fileInput.files = $event.dataTransfer.files; handleFiles($event.dataTransfer.files)"
+      @click="$refs.fileInput.click()"
+      @keydown.enter.prevent="$refs.fileInput.click()"
+      @keydown.space.prevent="$refs.fileInput.click()"
+      tabindex="0"
+      role="button"
+      :class="dragging ? 'border-[#00776A] bg-teal-50/50' : 'border-[#E2E8F0] bg-[#F4F7FA]/60 hover:border-[#00776A]/60 hover:bg-[#F4F7FA]'"
+      class="rounded-[12px] border-2 border-dashed p-6 text-center cursor-pointer rm-transition focus-visible:outline-2 focus-visible:outline-[#00776A]"
+    >
+      <input
+        id="{{ field_id }}"
+        x-ref="fileInput"
+        name="{{ name }}"
+        type="file"
+        accept="{{ accept }}"
+        {% if multiple %}multiple{% endif %}
+        @change="handleFiles($event.target.files)"
+        class="sr-only"
+      >
+      <div class="w-10 h-10 mx-auto rounded-[10px] bg-white border border-[#E2E8F0] flex items-center justify-center text-[#00776A] mb-3 shadow-xs">
+        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+      </div>
+      <p class="text-sm font-semibold text-[#172B3A]">
+        Seret &amp; lepas file di sini, atau <span class="text-[#00776A] underline">pilih dari perangkat</span>
+      </p>
+      <p class="mt-1 text-xs text-[#64748B]">
+        {{ helper or ('Format: ' ~ accept ~ ' &bull; Maksimal ' ~ max_size_mb ~ ' MB per file')|safe }}
+      </p>
+    </div>
+
+    <ul x-show="files.length > 0" x-cloak class="mt-2.5 space-y-1.5">
+      <template x-for="(f, idx) in files" :key="idx">
+        <li class="flex items-center justify-between px-3 py-2 rounded-[8px] bg-white border border-[#E2E8F0] text-xs">
+          <span class="flex items-center gap-2 min-w-0">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-[#16A34A] shrink-0"></i>
+            <span class="font-medium text-[#172B3A] truncate" x-text="f.name"></span>
+            <span class="text-[#64748B]" x-text="'(' + f.size + ')'"></span>
+          </span>
+          <button type="button" @click.stop="clearFiles()" class="text-[#DC2626] hover:underline font-medium shrink-0">
+            Hapus
+          </button>
+        </li>
+      </template>
+    </ul>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro input_checkbox(name, label, checked=False, description=None, value='1', id=None, attrs='') -%}
+  {% set field_id = id or ('chk_' ~ name) %}
+  <label for="{{ field_id }}" class="flex items-start gap-2.5 cursor-pointer select-none">
+    <input
+      id="{{ field_id }}"
+      name="{{ name }}"
+      type="checkbox"
+      value="{{ value }}"
+      {% if checked %}checked{% endif %}
+      class="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#00776A] focus:ring-[#00776A]"
+      {{ attrs|safe }}
+    >
+    <span>
+      <span class="block text-sm font-medium text-[#172B3A]">{{ label }}</span>
+      {% if description %}
+        <span class="block text-xs text-[#64748B] mt-0.5">{{ description }}</span>
+      {% endif %}
+    </span>
+  </label>
+{%- endmacro %}
+
+
+{% macro input_radio_group(name, label, options, selected='', required=False, error=None, layout='vertical') -%}
+  <fieldset>
+    <legend class="block text-xs font-semibold text-[#172B3A] mb-2">
+      {{ label }}
+      {% if required %}<span class="text-[#DC2626] ml-0.5">*</span>{% endif %}
+    </legend>
+    <div class="{{ 'flex flex-wrap gap-4' if layout == 'horizontal' else 'space-y-2.5' }}">
+      {% for opt in options %}
+        {% set opt_val = opt.value if opt is mapping else opt[0] %}
+        {% set opt_lbl = opt.label if opt is mapping else opt[1] %}
+        {% set opt_desc = opt.description if opt is mapping else None %}
+        <label class="flex items-start gap-2.5 cursor-pointer select-none">
+          <input
+            type="radio"
+            name="{{ name }}"
+            value="{{ opt_val }}"
+            {% if (selected|string) == (opt_val|string) %}checked{% endif %}
+            {% if required %}required{% endif %}
+            class="mt-0.5 h-4 w-4 border-[#CBD5E1] text-[#00776A] focus:ring-[#00776A]"
+          >
+          <span>
+            <span class="block text-sm font-medium text-[#172B3A]">{{ opt_lbl }}</span>
+            {% if opt_desc %}
+              <span class="block text-xs text-[#64748B]">{{ opt_desc }}</span>
+            {% endif %}
+          </span>
+        </label>
+      {% endfor %}
+    </div>
+    {% if error %}
+      <p class="mt-1 text-xs text-[#DC2626]">{{ error }}</p>
+    {% endif %}
+  </fieldset>
+{%- endmacro %}
+
+
+{% macro input_toggle(name, label, checked=False, description=None, id=None) -%}
+  {% set field_id = id or ('toggle_' ~ name) %}
+  <div x-data="{ on: {{ 'true' if checked else 'false' }} }" class="flex items-center justify-between gap-4">
+    <div>
+      <label for="{{ field_id }}" class="block text-sm font-medium text-[#172B3A] cursor-pointer">{{ label }}</label>
+      {% if description %}
+        <p class="text-xs text-[#64748B] mt-0.5">{{ description }}</p>
+      {% endif %}
+    </div>
+    <input type="hidden" name="{{ name }}" :value="on ? '1' : '0'">
+    <button
+      id="{{ field_id }}"
+      type="button"
+      role="switch"
+      :aria-checked="on"
+      @click="on = !on"
+      :class="on ? 'bg-[#00776A]' : 'bg-slate-300'"
+      class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent rm-transition focus-visible:outline-2 focus-visible:outline-[#00776A]"
+    >
+      <span
+        :class="on ? 'translate-x-5' : 'translate-x-0'"
+        class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm rm-transition"
+      ></span>
+    </button>
+  </div>
+{%- endmacro %}

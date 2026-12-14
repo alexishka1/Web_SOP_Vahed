@@ -1,0 +1,287 @@
+{% extends "layouts/base.html" %}
+{% from "components/buttons.html" import btn_primary, btn_secondary, btn_danger, btn_icon %}
+{% from "components/forms.html" import input_text, input_textarea, input_select, input_searchable_select, input_date, input_currency, input_file, input_dropzone, input_checkbox, input_radio_group, input_toggle %}
+{% from "components/data_display.html" import stat_card, status_badge, data_table, pagination, timeline, progress_stepper, document_preview %}
+{% from "components/feedback.html" import alert_message, modal, loading_skeleton, empty_state, error_state %}
+{% from "components/navigation.html" import breadcrumb, tabs, filter_panel %}
+
+{% block title %}Komponen UI &amp; Design System &mdash; {{ app_name }}{% endblock %}
+{% block page_title %}Design System &amp; Komponen UI{% endblock %}
+{% block page_subtitle %}Katalog standar antarmuka korporat RUANG MITRA (PT BUMI Resources Tbk){% endblock %}
+
+{% block page_actions %}
+  {{ btn_secondary("Kembali ke Dashboard", href=url_for('dashboard.index'), icon="arrow-left") }}
+  {{ btn_primary("Uji Toast Notifikasi", icon="bell-ring", attrs='@click="RuangMitraUI.toast(\'Berhasil\', \'Toast Design System berfungsi normal.\', \'success\')"') }}
+{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- 1. Color Palette & Typography -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="rm-card p-6 space-y-4">
+      <h2 class="rm-section-title">1. Palet Warna Korporat</h2>
+      <p class="rm-caption">Seluruh token warna diselaraskan melalui CSS variables di <code class="font-mono text-[#172B3A]">app.css</code> dan konfigurasi Tailwind.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+        {% set swatches = [
+          ('Primary Navy', '#10283D', 'text-white'),
+          ('Secondary Navy', '#173B54', 'text-white'),
+          ('Primary Teal', '#00776A', 'text-white'),
+          ('Teal Hover', '#006458', 'text-white'),
+          ('Background', '#F4F7FA', 'text-[#172B3A] border border-[#E2E8F0]'),
+          ('Surface', '#FFFFFF', 'text-[#172B3A] border border-[#E2E8F0]'),
+          ('Primary Text', '#172B3A', 'text-white'),
+          ('Secondary Text', '#64748B', 'text-white'),
+          ('Border', '#E2E8F0', 'text-[#172B3A]'),
+          ('Success', '#16A34A', 'text-white'),
+          ('Warning', '#D97706', 'text-white'),
+          ('Danger', '#DC2626', 'text-white'),
+          ('Information', '#2563EB', 'text-white')
+        ] %}
+        {% for name, hex_code, text_cls in swatches %}
+          <div class="rounded-[12px] border border-[#E2E8F0] overflow-hidden bg-white">
+            <div class="h-12 flex items-end justify-end p-2 font-mono text-[11px] font-semibold {{ text_cls }}" style="background-color: {{ hex_code }};">
+              {{ hex_code }}
+            </div>
+            <div class="px-2.5 py-2 font-semibold text-[#172B3A]">{{ name }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="rm-card p-6 space-y-4">
+      <h2 class="rm-section-title">2. Hierarki Tipografi (Plus Jakarta Sans / Inter)</h2>
+      <div class="divide-y divide-[#E2E8F0]">
+        <div class="py-2.5">
+          <span class="rm-caption block">Page Title (28&ndash;32px / Bold)</span>
+          <p class="rm-page-title">Manajemen Proposal</p>
+        </div>
+        <div class="py-2.5">
+          <span class="rm-caption block">Section Title (18&ndash;20px / Semibold)</span>
+          <p class="rm-section-title">Ringkasan Evaluasi Kelayakan</p>
+        </div>
+        <div class="py-2.5">
+          <span class="rm-caption block">Card Title (16px / Semibold)</span>
+          <p class="rm-card-title">Distribusi Entitas Pembayaran</p>
+        </div>
+        <div class="py-2.5">
+          <span class="rm-caption block">Body Text (14px / Regular)</span>
+          <p class="rm-body-text">Proposal diterima melalui jalur penyerahan langsung maupun email resmi divisi.</p>
+        </div>
+        <div class="py-2.5">
+          <span class="rm-caption block">Table Text (13&ndash;14px / Tabular Numerals)</span>
+          <p class="rm-table-text font-medium">SP-2026-0014 &bull; Rp 125.000.000</p>
+        </div>
+        <div class="py-2.5">
+          <span class="rm-caption block">Caption (12px / Muted)</span>
+          <p class="rm-caption">Terakhir diperbarui: 14 Des 2026, 17:30 WIB</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Buttons & Loading State -->
+  <section class="rm-card p-6 space-y-4" x-data="{ saving: false, simulateLoad() { this.saving = true; setTimeout(() => { this.saving = false; RuangMitraUI.toast('Simulasi Selesai', 'State loading tombol kembali normal.', 'info'); }, 1200); } }">
+    <h2 class="rm-section-title">3. Komponen Tombol &amp; Interaksi Loading</h2>
+    <div class="flex flex-wrap items-center gap-3">
+      {{ btn_primary("Simpan Proposal", icon="save", loading_expr="saving", attrs='@click="simulateLoad()"') }}
+      {{ btn_secondary("Ekspor Excel", icon="download", attrs='@click="RuangMitraUI.toast(\'Pratinjau Ekspor\', \'Tombol sekunder berfungsi dengan baik.\', \'info\')"') }}
+      {{ btn_danger("Hapus Draft", icon="trash-2", attrs='@click="RuangMitraUI.confirm({ title: \'Konfirmasi Hapus Draft\', message: \'Draft proposal akan dipindahkan ke arsip terhapus. Lanjutkan?\', confirmLabel: \'Ya, Hapus\', variant: \'danger\', onConfirm: () => RuangMitraUI.toast(\'Dikonfirmasi\', \'Aksi konfirmasi berhasil dijalankan.\', \'success\') })"') }}
+      {{ btn_icon("eye", "Pratinjau dokumen", attrs='@click="$dispatch(\'open-modal\', \'demo-modal\')"') }}
+      {{ btn_icon("sliders-horizontal", "Pengaturan tampilan", variant="primary", attrs='@click="RuangMitraUI.toast(\'Icon Button\', \'Tombol ikon primer aktif.\', \'info\')"') }}
+      {{ btn_icon("bell", "Uji notifikasi", variant="ghost", attrs='@click="RuangMitraUI.toast(\'Notifikasi\', \'Tombol ikon ghost aktif.\', \'warning\')"') }}
+    </div>
+  </section>
+
+  <!-- 3. All Status Badges -->
+  <section class="rm-card p-6 space-y-4">
+    <h2 class="rm-section-title">4. Status Badge Standar (Seluruh Status Workflow)</h2>
+    <p class="rm-caption">Setiap status selalu menampilkan indikator visual dan label teks agar mudah dibaca tanpa bergantung pada warna semata.</p>
+    <div class="flex flex-wrap gap-2.5">
+      {% for code, _full_label in proposal_statuses %}
+        {{ status_badge(code) }}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 4. Form Components -->
+  <section class="rm-card p-6 space-y-6">
+    <h2 class="rm-section-title">5. Komponen Formulir &amp; Validasi</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {{ input_text("event_name", "Nama Kegiatan / Program", value="Seminar Nasional Transisi Energi 2026", placeholder="Masukkan nama kegiatan", required=True, icon="calendar-check", helper="Sesuaikan dengan judul resmi pada surat pengajuan.") }}
+      {{ input_text("sender_email_err", "Contoh Input dengan Error Validasi", value="format-email-salah", required=True, icon="mail", error="Format alamat email tidak valid.") }}
+      {{ input_select("proposal_type", "Jenis Pengajuan", [("Sponsorship", "Sponsorship"), ("Donasi", "Donasi")], selected="Sponsorship", required=True) }}
+      {{ input_searchable_select(
+          "organization_id",
+          "Organisasi Pengusul (Searchable Dropdown)",
+          [
+            {"value": "1", "label": "Yayasan Pendidikan Cahaya Nusantara"},
+            {"value": "2", "label": "Komunitas Peduli Mangrove Kalimantan"},
+            {"value": "3", "label": "Universitas Harapan Energi Indonesia"},
+            {"value": "4", "label": "Lembaga Kemanusiaan Mitra Sejahtera"}
+          ],
+          selected="1",
+          required=True
+      ) }}
+      {{ input_date("received_date", "Tanggal Diterima", value="2026-12-14", required=True) }}
+      {{ input_currency("requested_amount", "Nominal Pengajuan", value="125000000", required=True) }}
+      {{ input_file("scan_file", "Unggah Scan Proposal (Standar)") }}
+      <div class="md:col-span-2">
+        {{ input_dropzone("attachments", "Unggah Lampiran (Drag & Drop)", multiple=True) }}
+      </div>
+      <div class="md:col-span-2">
+        {{ input_textarea("event_description", "Ringkasan Latar Belakang Kegiatan", value="Kegiatan forum akademik tahunan yang membahas keberlanjutan energi nasional.", maxlength=300, rows=3) }}
+      </div>
+      <div>
+        {{ input_radio_group(
+            "intake_channel",
+            "Jalur Penerimaan",
+            [
+              {"value": "DIRECT", "label": "Penyerahan Langsung", "description": "Berkas fisik diterima di kantor divisi"},
+              {"value": "EMAIL", "label": "Email", "description": "Masuk melalui surat elektronik"}
+            ],
+            selected="DIRECT"
+        ) }}
+      </div>
+      <div class="space-y-4">
+        {{ input_checkbox("is_urgent", "Tandai sebagai proposal prioritas", checked=True, description="Menampilkan penanda perhatian khusus pada daftar.") }}
+        {{ input_toggle("auto_notify", "Kirim notifikasi ke Pimpinan saat evaluasi selesai", checked=True, description="Komponen toggle switch dengan dukungan keyboard.") }}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Navigation, Stepper, Timeline & Filter Panel -->
+  <section class="space-y-6">
+    <div class="rm-card p-6 space-y-5">
+      <h2 class="rm-section-title">6. Breadcrumb, Progress Stepper &amp; Tabs</h2>
+      {{ breadcrumb([
+        {"label": "Dashboard", "href": url_for('dashboard.index')},
+        {"label": "Semua Proposal", "href": url_for('proposals.index')},
+        {"label": "SP-2026-0014", "href": None}
+      ]) }}
+
+      {{ progress_stepper([
+        {"label": "Penerimaan", "description": "Registrasi SP-2026-0014", "state": "completed"},
+        {"label": "Verifikasi", "description": "Berkas lengkap", "state": "completed"},
+        {"label": "Evaluasi", "description": "Skor kelayakan 86/100", "state": "current"},
+        {"label": "Persetujuan", "description": "Menunggu Pimpinan", "state": "upcoming"},
+        {"label": "Pembayaran", "description": "Entitas BUMI/KPC/Arutmin", "state": "upcoming"},
+        {"label": "Pengarsipan", "description": "Arsip digital & fisik", "state": "upcoming"}
+      ]) }}
+
+      {% call tabs([
+        {"id": "ringkasan", "label": "Ringkasan", "icon": "file-text"},
+        {"id": "riwayat", "label": "Timeline Status", "icon": "history", "badge": 3},
+        {"id": "dokumen", "label": "Pratinjau Dokumen", "icon": "eye"}
+      ], default_tab="ringkasan") %}
+        <div x-show="activeTab === 'ringkasan'" class="p-4 rounded-[12px] bg-[#F4F7FA] border border-[#E2E8F0] text-sm text-[#172B3A]">
+          Tab <strong>Ringkasan</strong> aktif. Navigasi tab mendukung interaksi klik maupun tombol keyboard.
+        </div>
+        <div x-show="activeTab === 'riwayat'" x-cloak class="pt-2">
+          {{ timeline([
+            {"title": "Proposal Diterima", "status_code": "RECEIVED", "timestamp": "10 Des 2026, 09:15 WIB", "actor": "Anindya Putri Maharani", "notes": "Berkas fisik diterima dan disimpan di Lemari A-1 / Rak 2."},
+            {"title": "Verifikasi Kelengkapan", "status_code": "VERIFICATION", "timestamp": "11 Des 2026, 14:20 WIB", "actor": "Anindya Putri Maharani", "notes": "Dokumen proposal dan RAB dinyatakan lengkap."},
+            {"title": "Evaluasi Kelayakan", "status_code": "UNDER_REVIEW", "timestamp": "12 Des 2026, 10:05 WIB", "actor": "Dimas Arya Pratama", "notes": "Menunggu finalisasi skor kriteria prototype."}
+          ]) }}
+        </div>
+        <div x-show="activeTab === 'dokumen'" x-cloak>
+          {{ document_preview("Scan Proposal Resmi — SP-2026-0014", file_name="Proposal_Transisi_Energi_2026.pdf") }}
+        </div>
+      {% endcall %}
+    </div>
+
+    {% call filter_panel(action=url_for('core.design_system'), reset_url=url_for('core.design_system'), title="7. Filter Panel, Statistic Card, Data Table & Pagination") %}
+      {{ input_text("q", "Kata Kunci", placeholder="Cari nomor registrasi atau kegiatan...", icon="search") }}
+      {{ input_select("status", "Status Proposal", [("RECEIVED", "Proposal Masuk"), ("UNDER_REVIEW", "Evaluasi"), ("APPROVED", "Disetujui")]) }}
+      {{ input_select("entity", "Entitas Pembayaran", [("BUMI", "PT BUMI Resources Tbk"), ("KPC", "PT Kaltim Prima Coal"), ("ARUTMIN", "PT Arutmin Indonesia")]) }}
+      {{ input_date("date_from", "Tanggal Mulai") }}
+    {% endcall %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {{ stat_card("Total Proposal", "50", subtitle="Periode berjalan", icon="folder-kanban", accent="navy", trend="+12% bulan ini", trend_positive=True) }}
+      {{ stat_card("Menunggu Evaluasi", "9", subtitle="Perlu tindak lanjut", icon="clipboard-check", accent="warning") }}
+      {{ stat_card("Disetujui", "18", subtitle="Siap proses lanjutan", icon="check-circle-2", accent="success") }}
+      {{ stat_card("Nilai Disetujui", 1250000000|idr, subtitle="Akumulasi 3 entitas", icon="landmark", accent="teal") }}
+    </div>
+
+    {% call data_table([
+      "No. Registrasi",
+      "Organisasi & Kegiatan",
+      "Jenis",
+      {"label": "Nominal Pengajuan", "align": "right"},
+      "Status",
+      {"label": "Aksi", "align": "right"}
+    ], caption="Tabel contoh komponen data") %}
+      <tr class="hover:bg-[#F4F7FA]/70 rm-transition">
+        <td class="px-4 py-3 font-mono font-semibold text-[#10283D] whitespace-nowrap">SP-2026-0014</td>
+        <td class="px-4 py-3">
+          <div class="font-semibold text-[#172B3A]">Seminar Nasional Transisi Energi</div>
+          <div class="text-xs text-[#64748B]">Universitas Harapan Energi Indonesia</div>
+        </td>
+        <td class="px-4 py-3 whitespace-nowrap">Sponsorship</td>
+        <td class="px-4 py-3 text-right font-semibold tabular-nums whitespace-nowrap">{{ 120000000|idr }}</td>
+        <td class="px-4 py-3 whitespace-nowrap">{{ status_badge("WAITING_APPROVAL") }}</td>
+        <td class="px-4 py-3 text-right whitespace-nowrap">
+          {{ btn_secondary("Detail", size="sm", attrs='@click="$dispatch(\'open-modal\', \'demo-modal\')"') }}
+        </td>
+      </tr>
+      <tr class="hover:bg-[#F4F7FA]/70 rm-transition">
+        <td class="px-4 py-3 font-mono font-semibold text-[#10283D] whitespace-nowrap">DN-2026-0009</td>
+        <td class="px-4 py-3">
+          <div class="font-semibold text-[#172B3A]">Pengadaan Instalasi Air Bersih Desa</div>
+          <div class="text-xs text-[#64748B]">Yayasan Air Bersih untuk Negeri</div>
+        </td>
+        <td class="px-4 py-3 whitespace-nowrap">Donasi</td>
+        <td class="px-4 py-3 text-right font-semibold tabular-nums whitespace-nowrap">{{ 110000000|idr }}</td>
+        <td class="px-4 py-3 whitespace-nowrap">{{ status_badge("PAID") }}</td>
+        <td class="px-4 py-3 text-right whitespace-nowrap">
+          {{ btn_secondary("Detail", size="sm", attrs='@click="$dispatch(\'open-modal\', \'demo-modal\')"') }}
+        </td>
+      </tr>
+    {% endcall %}
+
+    {{ pagination(current_page=1, total_pages=5, total_items=50, per_page=10, base_url=url_for('core.design_system')) }}
+  </section>
+
+  <!-- 6. Feedback States: Alerts, Modal, Skeleton, Empty, Error -->
+  <section class="space-y-6">
+    <div class="rm-card p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="rm-section-title">8. Alert Message, Modal, Confirmation &amp; Toast</h2>
+        <div class="flex flex-wrap gap-2">
+          {{ btn_secondary("Buka Modal", icon="maximize-2", size="sm", attrs='@click="$dispatch(\'open-modal\', \'demo-modal\')"') }}
+          {{ btn_secondary("Dialog Konfirmasi", icon="shield-alert", size="sm", attrs='@click="RuangMitraUI.confirm({ title: \'Ajukan ke Pimpinan?\', message: \'Proposal akan dikunci dari perubahan skor dan masuk ke antrean keputusan.\', confirmLabel: \'Ajukan Sekarang\', onConfirm: () => RuangMitraUI.toast(\'Terkirim\', \'Simulasi pengajuan berhasil.\', \'success\') })"') }}
+          {{ btn_secondary("Toast Peringatan", size="sm", attrs='@click="RuangMitraUI.toast(\'Pengingat SLA\', \'Terdapat 2 proposal mendekati batas tenggat prototype.\', \'warning\')"') }}
+        </div>
+      </div>
+      {{ alert_message("success", title="Berhasil Disimpan", message="Data registrasi proposal telah tersimpan dengan nomor otomatis SP-2026-0014.") }}
+      {{ alert_message("warning", title="Kelengkapan Dokumen", message="Salinan NPWP penyelenggara belum diunggah pada administrasi entitas KPC.") }}
+      {{ alert_message("danger", title="Gagal Memproses", message="Nominal yang disetujui tidak boleh bernilai negatif.") }}
+      {{ alert_message("info", title="Informasi Integrasi Email", message="Draft email otomatis memerlukan verifikasi staf sebelum masuk ke tahap evaluasi.") }}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {{ loading_skeleton(variant="card") }}
+      {{ empty_state("Belum Ada Proposal Terpilih", "Silakan pilih salah satu proposal dari daftar atau daftarkan proposal baru.", icon="folder-open", action_label="Tambah Proposal", action_href=url_for('proposals.create')) }}
+      {{ error_state("Koneksi Mailbox Terputus", "Tidak dapat menjangkau server IMAP TLS. Periksa pengaturan koneksi.", retry_href=url_for('core.design_system'), retry_label="Coba Lagi") }}
+    </div>
+  </section>
+</div>
+
+<!-- Demo Modal Instance -->
+{% call modal("demo-modal", "Pratinjau Komponen Modal", subtitle="Menampilkan ringkasan proposal dengan transisi halus dan dukungan tombol Escape.") %}
+  <div class="space-y-4">
+    <p class="text-sm text-[#172B3A]">
+      Modal ini menggunakan Alpine.js dengan aksesibilitas <code class="font-mono text-xs">role="dialog"</code>, penutupan via tombol <strong>Escape</strong>, klik latar belakang, maupun tombol tutup.
+    </p>
+    <div class="p-3.5 rounded-[12px] bg-[#F4F7FA] border border-[#E2E8F0] text-xs space-y-1">
+      <div class="flex justify-between"><span class="text-[#64748B]">No. Registrasi</span><span class="font-mono font-semibold text-[#10283D]">SP-2026-0014</span></div>
+      <div class="flex justify-between"><span class="text-[#64748B]">Entitas Tujuan</span><span class="font-semibold text-[#172B3A]">PT BUMI Resources Tbk</span></div>
+      <div class="flex justify-between"><span class="text-[#64748B]">Nominal Pengajuan</span><span class="font-semibold text-[#172B3A]">{{ 120000000|idr }}</span></div>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      {{ btn_secondary("Tutup", attrs='@click="$dispatch(\'close-modal\', \'demo-modal\')"') }}
+      {{ btn_primary("Konfirmasi OK", attrs='@click="$dispatch(\'close-modal\', \'demo-modal\'); RuangMitraUI.toast(\'Modal Dikonfirmasi\', \'Interaksi modal berjalan lancar.\', \'success\')"') }}
+    </div>
+  </div>
+{% endcall %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "layouts/base.html" %}
+{% from "components/buttons.html" import btn_primary %}
+{% from "components/feedback.html" import error_state %}
+
+{% block title %}{{ status_code }} {{ error_title }} &mdash; {{ app_name }}{% endblock %}
+{% block page_title %}Kesalahan {{ status_code }}{% endblock %}
+{% block page_subtitle %}{{ error_title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto mt-8">
+  {{ error_state(
+    title=status_code ~ ' — ' ~ error_title,
+    description=error_message,
+    retry_href=url_for('dashboard.index'),
+    retry_label='Kembali ke Dashboard'
+  ) }}
+</div>
+{% endblock %}

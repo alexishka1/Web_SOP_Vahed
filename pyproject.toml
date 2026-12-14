@@ -1,0 +1,8 @@
+[project]
+name = "ruang-mitra"
+version = "0.1.0"
+description = "RUANG MITRA - Sponsorship & Donation Management System (PT BUMI Resources Tbk)"
+requires-python = ">=3.11"
+
+[tool.vercel]
+entrypoint = "wsgi:app"

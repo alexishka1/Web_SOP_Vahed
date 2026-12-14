@@ -1,0 +1,264 @@
+{# ============================================================================
+   RUANG MITRA — Feedback, Modal, Confirmation, Toast, Skeleton, Empty & Error
+   ============================================================================ #}
+
+{% macro alert_message(variant='info', title=None, message='', dismissible=True) -%}
+  {% set styles = {
+    'success': {'wrap': 'bg-green-50 border-green-200 text-green-900', 'icon_cls': 'text-[#16A34A]', 'icon': 'check-circle-2'},
+    'warning': {'wrap': 'bg-amber-50 border-amber-200 text-amber-900', 'icon_cls': 'text-[#D97706]', 'icon': 'alert-triangle'},
+    'danger': {'wrap': 'bg-red-50 border-red-200 text-red-900', 'icon_cls': 'text-[#DC2626]', 'icon': 'alert-octagon'},
+    'info': {'wrap': 'bg-blue-50 border-blue-200 text-blue-900', 'icon_cls': 'text-[#2563EB]', 'icon': 'info'}
+  } %}
+  {% set st = styles.get(variant, styles['info']) %}
+  <div
+    x-data="{ open: true }"
+    x-show="open"
+    x-transition.opacity.duration.150ms
+    role="alert"
+    class="flex items-start justify-between gap-3 px-4 py-3 rounded-[12px] border text-sm {{ st['wrap'] }}"
+  >
+    <div class="flex items-start gap-2.5">
+      <i data-lucide="{{ st['icon'] }}" class="w-4 h-4 mt-0.5 shrink-0 {{ st['icon_cls'] }}"></i>
+      <div>
+        {% if title %}<p class="font-semibold">{{ title }}</p>{% endif %}
+        {% if message %}<p class="{{ 'text-xs mt-0.5 opacity-90' if title else '' }}">{{ message }}</p>{% endif %}
+      </div>
+    </div>
+    {% if dismissible %}
+      <button
+        type="button"
+        @click="open = false"
+        aria-label="Tutup pesan"
+        class="p-1 rounded-[8px] opacity-70 hover:opacity-100 rm-transition shrink-0"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro modal(modal_id, title, subtitle=None, size='md') -%}
+  {% set max_w = 'max-w-sm' if size == 'sm' else ('max-w-2xl' if size == 'lg' else 'max-w-lg') %}
+  <div
+    x-data="{ open: false }"
+    @open-modal.window="if ($event.detail === '{{ modal_id }}') open = true"
+    @close-modal.window="if (!$event.detail || $event.detail === '{{ modal_id }}') open = false"
+    @keydown.escape.window="open = false"
+    x-show="open"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="{{ modal_id }}_title"
+  >
+    <div
+      x-show="open"
+      x-transition.opacity.duration.150ms
+      @click="open = false"
+      class="fixed inset-0 bg-[#10283D]/55 backdrop-blur-[1px]"
+    ></div>
+
+    <div
+      x-show="open"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 scale-95"
+      x-transition:enter-end="opacity-100 scale-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100 scale-100"
+      x-transition:leave-end="opacity-0 scale-95"
+      class="relative w-full {{ max_w }} bg-white rounded-[16px] border border-[#E2E8F0] shadow-xl overflow-hidden"
+    >
+      <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-4">
+        <div>
+          <h3 id="{{ modal_id }}_title" class="rm-card-title">{{ title }}</h3>
+          {% if subtitle %}
+            <p class="rm-caption mt-0.5">{{ subtitle }}</p>
+          {% endif %}
+        </div>
+        <button
+          type="button"
+          @click="open = false"
+          aria-label="Tutup dialog"
+          class="p-1.5 rounded-[8px] text-[#64748B] hover:text-[#172B3A] hover:bg-[#F4F7FA] rm-transition"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        {{ caller() }}
+      </div>
+    </div>
+  </div>
+{%- endmacro %}
+
+
+{% macro confirm_dialog() -%}
+  <div
+    x-data="{
+      open: false,
+      title: 'Konfirmasi Tindakan',
+      message: 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
+      confirmLabel: 'Ya, Lanjutkan',
+      variant: 'primary',
+      onConfirm: null,
+      handleConfirm() {
+        this.open = false;
+        if (typeof this.onConfirm === 'function') {
+          this.onConfirm();
+        }
+      }
+    }"
+    @rm-confirm.window="
+      title = $event.detail.title || 'Konfirmasi Tindakan';
+      message = $event.detail.message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+      confirmLabel = $event.detail.confirmLabel || 'Ya, Lanjutkan';
+      variant = $event.detail.variant || 'primary';
+      onConfirm = $event.detail.onConfirm || null;
+      open = true;
+    "
+    @keydown.escape.window="open = false"
+    x-show="open"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+    role="alertdialog"
+    aria-modal="true"
+  >
+    <div @click="open = false" class="fixed inset-0 bg-[#10283D]/55"></div>
+    <div class="relative w-full max-w-md bg-white rounded-[16px] border border-[#E2E8F0] shadow-xl p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div
+          :class="variant === 'danger' ? 'bg-red-50 text-[#DC2626]' : 'bg-amber-50 text-[#D97706]'"
+          class="w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0"
+        >
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="rm-card-title" x-text="title"></h3>
+          <p class="text-sm text-[#64748B] mt-1" x-text="message"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          @click="open = false"
+          class="px-4 py-2 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] text-sm font-medium text-[#172B3A]"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          @click="handleConfirm()"
+          :class="variant === 'danger' ? 'bg-[#DC2626] hover:bg-red-700' : 'bg-[#00776A] hover:bg-[#006458]'"
+          class="px-4 py-2 rounded-[8px] text-sm font-semibold text-white rm-transition"
+          x-text="confirmLabel"
+        ></button>
+      </div>
+    </div>
+  </div>
+{%- endmacro %}
+
+
+{% macro toast_container() -%}
+  <div
+    x-data="{
+      toasts: [],
+      add(detail) {
+        this.toasts.push(detail);
+        setTimeout(() => this.remove(detail.id), 4500);
+      },
+      remove(id) {
+        this.toasts = this.toasts.filter(t => t.id !== id);
+      }
+    }"
+    @rm-toast.window="add($event.detail)"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+  >
+    <template x-for="t in toasts" :key="t.id">
+      <div
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        class="pointer-events-auto bg-white rounded-[12px] border border-[#E2E8F0] shadow-lg p-4 flex items-start justify-between gap-3"
+        :class="{
+          'border-l-4 border-l-[#16A34A]': t.variant === 'success',
+          'border-l-4 border-l-[#D97706]': t.variant === 'warning',
+          'border-l-4 border-l-[#DC2626]': t.variant === 'danger',
+          'border-l-4 border-l-[#2563EB]': t.variant === 'info'
+        }"
+      >
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-[#172B3A]" x-text="t.title"></p>
+          <p x-show="t.message" class="text-xs text-[#64748B] mt-0.5" x-text="t.message"></p>
+        </div>
+        <button
+          type="button"
+          @click="remove(t.id)"
+          aria-label="Tutup toast"
+          class="text-[#64748B] hover:text-[#172B3A] p-0.5 shrink-0"
+        >
+          &times;
+        </button>
+      </div>
+    </template>
+  </div>
+{%- endmacro %}
+
+
+{% macro loading_skeleton(variant='card', rows=3) -%}
+  {% if variant == 'table' %}
+    <div class="rm-card p-5 space-y-3 animate-pulse" aria-busy="true" aria-label="Memuat data...">
+      <div class="h-4 bg-slate-200 rounded w-1/4"></div>
+      {% for _ in range(rows) %}
+        <div class="grid grid-cols-4 gap-3 pt-2">
+          <div class="h-3.5 bg-slate-200 rounded col-span-1"></div>
+          <div class="h-3.5 bg-slate-200 rounded col-span-2"></div>
+          <div class="h-3.5 bg-slate-200 rounded col-span-1"></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rm-card p-5 space-y-3 animate-pulse" aria-busy="true" aria-label="Memuat konten...">
+      <div class="flex items-center justify-between">
+        <div class="h-3.5 bg-slate-200 rounded w-1/3"></div>
+        <div class="h-8 w-8 bg-slate-200 rounded-[8px]"></div>
+      </div>
+      <div class="h-7 bg-slate-200 rounded w-1/2"></div>
+      <div class="h-3 bg-slate-200 rounded w-2/3"></div>
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+
+{% macro empty_state(title, description, icon='inbox', action_label=None, action_href=None) -%}
+  <div class="rm-card p-8 text-center flex flex-col items-center justify-center">
+    <div class="w-12 h-12 rounded-[12px] bg-[#F4F7FA] border border-[#E2E8F0] flex items-center justify-center text-[#64748B] mb-3">
+      <i data-lucide="{{ icon }}" class="w-6 h-6"></i>
+    </div>
+    <h3 class="rm-card-title">{{ title }}</h3>
+    <p class="text-sm text-[#64748B] max-w-md mt-1">{{ description }}</p>
+    {% if action_label and action_href %}
+      <a href="{{ action_href }}" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[#00776A] hover:bg-[#006458] text-white text-sm font-semibold rm-transition">
+        {{ action_label }}
+      </a>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+
+{% macro error_state(title='Gagal Memuat Data', description='Terjadi kendala teknis saat memproses permintaan.', retry_href=None, retry_label='Muat Ulang') -%}
+  <div class="rm-card p-8 text-center border-red-200 bg-red-50/40 flex flex-col items-center justify-center">
+    <div class="w-12 h-12 rounded-[12px] bg-red-100 text-[#DC2626] flex items-center justify-center mb-3">
+      <i data-lucide="server-crash" class="w-6 h-6"></i>
+    </div>
+    <h3 class="rm-card-title">{{ title }}</h3>
+    <p class="text-sm text-[#64748B] max-w-md mt-1">{{ description }}</p>
+    {% if retry_href %}
+      <a href="{{ retry_href }}" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] text-sm font-semibold text-[#172B3A] rm-transition">
+        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+        {{ retry_label }}
+      </a>
+    {% endif %}
+  </div>
+{%- endmacro %}

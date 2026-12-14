@@ -1,0 +1,143 @@
+/* ============================================================================
+   RUANG MITRA — Enterprise Design System Tokens & Base Utilities
+   PT BUMI Resources Tbk — Corporate Strategy & President Director Office
+   ============================================================================ */
+
+:root {
+  /* Core Brand & Surface Tokens */
+  --rm-navy-primary: #10283D;
+  --rm-navy-secondary: #173B54;
+  --rm-teal-primary: #00776A;
+  --rm-teal-hover: #006458;
+  --rm-bg: #F4F7FA;
+  --rm-surface: #FFFFFF;
+
+  /* Typography & Border Tokens */
+  --rm-text-primary: #172B3A;
+  --rm-text-secondary: #64748B;
+  --rm-border: #E2E8F0;
+
+  /* Semantic Tokens */
+  --rm-success: #16A34A;
+  --rm-warning: #D97706;
+  --rm-danger: #DC2626;
+  --rm-info: #2563EB;
+
+  /* Radius & Elevation Tokens */
+  --rm-radius-card: 14px;
+  --rm-radius-control: 8px;
+  --rm-shadow-card: 0 1px 2px 0 rgba(16, 40, 61, 0.04), 0 1px 3px 0 rgba(16, 40, 61, 0.03);
+  --rm-shadow-overlay: 0 10px 25px -5px rgba(16, 40, 61, 0.12), 0 4px 10px -4px rgba(16, 40, 61, 0.06);
+}
+
+html,
+body {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--rm-bg);
+  color: var(--rm-text-primary);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography Hierarchy */
+.rm-page-title {
+  font-size: 1.75rem; /* 28px */
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--rm-text-primary);
+}
+
+@media (min-width: 768px) {
+  .rm-page-title {
+    font-size: 1.875rem; /* 30px */
+  }
+}
+
+.rm-section-title {
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--rm-text-primary);
+}
+
+@media (min-width: 768px) {
+  .rm-section-title {
+    font-size: 1.25rem; /* 20px */
+  }
+}
+
+.rm-card-title {
+  font-size: 1rem; /* 16px */
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--rm-text-primary);
+}
+
+.rm-body-text {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.55;
+  color: var(--rm-text-primary);
+}
+
+.rm-table-text {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .rm-table-text {
+    font-size: 0.875rem; /* 14px */
+  }
+}
+
+.rm-caption {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.4;
+  color: var(--rm-text-secondary);
+}
+
+/* Surface & Interaction Helpers */
+.rm-card {
+  background-color: var(--rm-surface);
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius-card);
+  box-shadow: var(--rm-shadow-card);
+}
+
+.rm-transition {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Keyboard focus-visible accessibility ring */
+:focus-visible {
+  outline: 2px solid var(--rm-teal-primary);
+  outline-offset: 2px;
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+/* Subtle Sidebar Scrollbar */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+}
